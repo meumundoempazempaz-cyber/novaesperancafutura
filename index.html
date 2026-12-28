@@ -6,6 +6,8 @@
 <title>Nova Esperança Futura</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#FFF8EC;color:#263238}
+body.dark{background:#263238;color:#eee}
+body.dark .card,body.dark .folder,body.dark .item{background:#37474f;color:#fff}
 .wrap{max-width:430px;margin:0 auto;padding-bottom:78px;position:relative}
 .banner{position:relative;height:210px;background:linear-gradient(135deg,#7cb342,#c9a227);color:#fff;overflow:hidden}
 .banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -30,17 +32,18 @@
 .item button{border:0;background:#2e7d32;color:#fff;border-radius:10px;padding:9px 12px;white-space:nowrap}
 .back{margin:12px;border:0;background:#fff;border-radius:10px;padding:9px 14px;font-size:15px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:30}
-.box{background:#fff;width:88%;max-width:360px;border-radius:18px;padding:18px;max-height:92vh;overflow:auto}
+.box{background:#fff;color:#263238;width:88%;max-width:360px;border-radius:18px;padding:18px;max-height:92vh;overflow:auto}
 .box input,.box textarea,.box select{width:100%;padding:11px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:15px}
 .box button{width:100%;padding:12px;margin-top:8px;border:0;border-radius:12px;background:#2e7d32;color:#fff;font-size:15px}
 .hidden{display:none}
 input[type=range]{width:100%}
 textarea{width:calc(100% - 24px);margin:0 12px;min-height:130px;border-radius:12px;padding:12px;border:1px solid #ddd}
+.box textarea{width:100%;margin:7px 0;min-height:80px}
 </style>
 </head>
 <body>
-<div class="wrap">
-<button id="bird" title="Toca para o código privado">🐦</button><button id="gear" title="Definições">⚙️</button>
+<div class="wrap" id="wrap">
+<button id="bird" title="Toca 5 vezes">🐦</button><button id="gear" title="Definições">⚙️</button>
 
 <div id="homeView">
 <div class="banner"><img src="foto.jpg" onerror="this.remove()">
@@ -51,8 +54,8 @@ textarea{width:calc(100% - 24px);margin:0 12px;min-height:130px;border-radius:12
 <button class="btn" id="newWord">✨ Nova palavra</button>
 <button class="btn btn2" id="goFolders">📁 Ver todas as pastas</button>
 <div class="row">
-<button class="btn" onclick="window.open('https://meudiaempaz.blogspot.com','_blank')">📰 Blog</button>
-<button class="btn btn2" onclick="window.open('https://meu-dia-em-paz.itch.io/meu-mundo-em-paz','_blank')">🎮 Jogos</button>
+<button class="btn" id="blogBtn" onclick="window.open('https://meudiaempaz.blogspot.com','_blank')">📰 Blog</button>
+<button class="btn btn2" id="gameBtn" onclick="window.open('https://meu-dia-em-paz.itch.io/meu-mundo-em-paz','_blank')">🎮 Jogos</button>
 </div>
 </div>
 
@@ -67,8 +70,8 @@ textarea{width:calc(100% - 24px);margin:0 12px;min-height:130px;border-radius:12
 <h2 id="fTitle" style="margin:0 12px"></h2>
 <input class="search" id="fSearch" placeholder="🔍 Pesquisar nesta pasta...">
 <div class="row">
-<button class="btn" onclick="shareFolder()">📤 Partilhar pasta</button>
-<button class="btn btn2" onclick="showView('home')">🏠 Início</button>
+<button class="btn" id="shareBtn" onclick="shareFolder()">📤 Partilhar pasta</button>
+<button class="btn btn2" id="homeBtn2" onclick="showView('home')">🏠 Início</button>
 </div>
 <div id="fBody"></div>
 <div id="soundBox" class="card hidden">
@@ -89,37 +92,44 @@ textarea{width:calc(100% - 24px);margin:0 12px;min-height:130px;border-radius:12
 </div>
 
 <div class="modal" id="pinModal"><div class="box">
-<h3>🔒 Código privado</h3>
-<input id="pinIn" type="password" inputmode="numeric" placeholder="••••">
+<h3 id="pinTitle">🔒 Código privado</h3>
+<input id="pinIn" type="password" autocomplete="off" placeholder="••••••">
 <button id="pinOk">Entrar</button><button id="pinNo" style="background:#999">Fechar</button>
 </div></div>
 
 <div class="modal" id="privModal"><div class="box">
-<h3>🔐 Privado</h3>
-<label>Novo código</label><input id="newPin" type="password" placeholder="••••">
+<h3 id="privTitle">🔐 Privado</h3>
+<label id="privNoteLbl">Notas privadas, só neste telefone</label>
+<textarea id="privTxt" rows="4" placeholder="Escreve aqui..."></textarea>
+<button id="savePrivTxt">Guardar notas</button>
+<label id="newPinLbl">Novo código</label><input id="newPin" type="password" autocomplete="off" placeholder="••••••">
 <button id="savePin">Guardar código</button>
-<label><input type="checkbox" id="privOn" style="width:auto"> Código ligado (desligado abre sem código)</label>
-<label>Meu Mundo em Paz (uma linha por link: Nome|URL)</label><textarea id="linksTxt" rows="5"></textarea>
+<label><input type="checkbox" id="privOn" style="width:auto"> <span id="pinOnLbl">Código ligado, desligado abre sem código</span></label>
+<label id="linksLbl">Meu Mundo em Paz, uma linha por link: Nome|URL</label><textarea id="linksTxt" rows="5"></textarea>
 <button id="saveLinks">Guardar links</button>
 <button id="clearDiary" style="background:#c62828">Apagar diário</button>
 <button id="privNo" style="background:#999">Fechar</button>
 </div></div>
 
 <div class="modal" id="setModal"><div class="box">
-<h3>⚙️ Definições públicas</h3>
-<label>Idioma / Language</label>
+<h3 id="setTitle">⚙️ Definições</h3>
+<label id="langLbl">Idioma / Language</label>
 <select id="langSel"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select>
+<label id="fontLbl">Tamanho da letra</label>
+<input type="range" id="fontRange" min="90" max="125" value="100">
+<label><input type="checkbox" id="darkOn" style="width:auto"> <span id="darkLbl">Tema escuro</span></label>
 <button id="setOk">Aplicar</button>
 <button onclick="window.open('https://meudiaempaz.blogspot.com','_blank')" style="background:#6a4c93">📰 Meu Dia em Paz, só ler</button>
 <button onclick="window.open('https://meu-dia-em-paz.itch.io/meu-mundo-em-paz','_blank')" style="background:#fa5c5c">🎮 Jogos itch.io</button>
 <button onclick="window.open('https://meumundoempazempaz-cyber.github.io/baixar.html','_blank')" style="background:#c9a227">⬇️ Baixar HTML/App</button>
 <button onclick="window.open('https://meumundoempazempaz-cyber.github.io','_blank')">🌍 Site principal</button>
 <button id="setNo" style="background:#999">Fechar</button>
-<p style="font-size:12px;color:#777">As definições privadas ficam dentro do código, no passarinho.</p>
+<p style="font-size:12px;color:#777" id="setHint">As definições privadas ficam dentro do código, no passarinho. Toca 5 vezes nele.</p>
 </div></div>
 
 <script>
 const $=id=>document.getElementById(id);
+let LANGCUR=localStorage.getItem("nef_lang")||"pt";
 const SETS=[
 ["O Senhor é o meu pastor, nada me faltará.","Mesmo no dia difícil, levanta a cabeça: Deus já preparou um novo começo para ti.","Senhor, dá-me paz hoje e guia os meus passos. Amém."],
 ["Lança sobre o Senhor a tua ansiedade, e ele te sustentará.","Não desistas por causa de um dia mau. Um dia de cada vez, com fé.","Pai, acalma o meu coração e dá-me força. Amém."],
@@ -127,7 +137,8 @@ const SETS=[
 let idx=0;
 function showSet(){$("vText").textContent=SETS[idx][0];$("mText").textContent=SETS[idx][1];$("pText").textContent=SETS[idx][2];}
 showSet(); $("newWord").onclick=()=>{idx=(idx+1)%SETS.length;showSet();};
-function shareFolder(){if(navigator.share){navigator.share({title:curName,text:curName,url:location.href});}else{alert("Copia o link da barra de cima para partilhar");}}
+function shareFolder(){if(navigator.share){navigator.share({title:curName,text:curName,url:location.href});}else{alert(T("copyLinkHint"));}}
+function copyLink(u){if(navigator.clipboard)navigator.clipboard.writeText(u);alert(T("copied"));}
 
 const FOLDERS=[
 ["🙏","Louvor","louvor gospel","yt"],["🕊️","Paz","paz louvor","yt"],["💡","Conselho","conselho bíblico","yt"],["😊","Alegria","louvor alegria gospel","yt"],
@@ -139,6 +150,7 @@ const FOLDERS=[
 ["📰","Meu Dia em Paz","https://meudiaempaz.blogspot.com","blog"],
 ["🎮","Jogos","https://meu-dia-em-paz.itch.io/meu-mundo-em-paz","itch"],
 ["⬇️","Baixar HTML","https://meumundoempazempaz-cyber.github.io/baixar.html","baixar"],
+["🏡","Site Principal","https://meumundoempazempaz-cyber.github.io","link"],
 ["🌍","Meu Mundo em Paz","","custom"]];
 function renderGrid(filter=""){
 $("grid").innerHTML=FOLDERS.filter(f=>f[1].toLowerCase().includes(filter.toLowerCase())).map((f,i)=>{
@@ -154,27 +166,30 @@ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.da
 if(v==="home")$("homeView").classList.remove("hidden");
 if(v==="folders")$("foldersView").classList.remove("hidden");
 if(v==="mot"||v==="pray"||v==="chal"){ $("simpleView").classList.remove("hidden");
-$("sTitle").textContent=v==="mot"?"💛 Motivação":v==="pray"?"🙏 Oração":"🏆 Desafio 7 dias";
-if(v==="chal"){$("sBody").innerHTML=Array.from({length:7},(_,i)=>`<div class="item"><span>Dia ${i+1}: ${["Orar de manhã","Ler um salmo","Agradecer 3 coisas","Perdoar alguém","Louvar 10 min","Ajudar alguém","Descansar em Deus"][i]}</span><input type="checkbox" ${localStorage.getItem("chal"+i)?"checked":""} onchange="localStorage.setItem('chal${i}',this.checked?1:'');"></div>`).join("");}
+$("sTitle").textContent=v==="mot"?T("motivacaoTitle"):v==="pray"?T("oracaoTitle"):T("desafioTitle");
+if(v==="chal"){$("sBody").innerHTML=Array.from({length:7},(_,i)=>`<div class="item"><span>${T("day")} ${i+1}: ${T("chal"+i)}</span><input type="checkbox" ${localStorage.getItem("chal"+i)?"checked":""} onchange="localStorage.setItem('chal${i}',this.checked?1:'');"></div>`).join("");}
 else{$("sBody").innerHTML=SETS.map(s=>`<div class="card"><p>${v==="mot"?s[1]:s[2]}</p></div>`).join("");}}}
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.nav));
 
 let curType="",curQuery="",curName="";
 function ytItem(label,term){return `<div class="item"><span>${label}</span><span style="display:flex;gap:6px"><button onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(term)}','_blank')">▶ YouTube</button><button style="background:#c9a227" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(term)}','_blank')">🔍 Google</button></span></div>`;}
+function extraBtns(url){
+return `<div class="row"><button class="btn" onclick="copyLink('${url}')">${T("copyLink")}</button><button class="btn btn2" onclick="window.open('${url}','_blank')">${T("open")}</button></div>`;
+}
 function openFolder(i){
 const f=FOLDERS[i];curType=f[3];curQuery=f[2];curName=f[1];
 showView("folder");document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("on"));
 $("folderView").classList.remove("hidden");$("fTitle").textContent=f[0]+" "+f[1];
-$("fSearch").placeholder="🔍 Pesquisar em "+f[1]+"...";$("fSearch").value="";
+$("fSearch").placeholder="🔍 "+T("searchIn")+" "+f[1]+"...";$("fSearch").value="";
 $("soundBox").classList.toggle("hidden",curType!=="sound");
 $("fBody").innerHTML="";
 if(curType==="yt")renderYT("");
-if(curType==="link")$("fBody").innerHTML=`<div class="item"><span>Abrir site oficial</span><button onclick="window.open('${f[2]}','_blank')">Abrir</button></div>`;
-if(curType==="blog")$("fBody").innerHTML=`<div class="item"><span>📖 Ler mensagens do Meu Dia em Paz</span><button onclick="window.open('${f[2]}','_blank')">Ler</button></div><div class="item"><span>💛 Abrir o blog outra vez</span><button onclick="window.open('${f[2]}','_blank')">Abrir</button></div><p style="margin:0 12px;color:#777;font-size:13px">No blog é só para ler, não precisa escrever aqui.</p>`;
-if(curType==="itch")$("fBody").innerHTML=`<div class="item"><span>🎮 Jogar no itch.io</span><button onclick="window.open('${f[2]}','_blank')">Jogar</button></div><div class="item"><span>🌍 Meu Mundo em Paz no itch.io</span><button onclick="window.open('${f[2]}','_blank')">Abrir</button></div>`;
-if(curType==="baixar")$("fBody").innerHTML=`<div class="item"><span>⬇️ Baixar HTML/App</span><button onclick="window.open('${f[2]}','_blank')">Baixar</button></div><div class="item"><span>🌍 Site principal</span><button onclick="window.open('https://meumundoempazempaz-cyber.github.io','_blank')">Abrir</button></div>`;
-if(curType==="bible")$("fBody").innerHTML=`<div class="item"><span>Bíblia online JW</span><button onclick="window.open('https://www.jw.org/pt/biblioteca/biblia/','_blank')">Abrir</button></div><div class="item"><span>Bíblia em português</span><button onclick="window.open('https://www.bible.com/pt','_blank')">Abrir</button></div><button class="btn" id="bibleGo">Procurar o que escreveste na Bíblia</button>`;
-if(curType==="diary"){$("fBody").innerHTML=`<textarea id="diary" placeholder="Escreve aqui... fica guardado neste telefone.">${localStorage.getItem("nef_diario")||""}</textarea><button class="btn" id="saveD">Guardar diário</button>`;$("saveD").onclick=()=>{localStorage.setItem("nef_diario",$("diary").value);alert("Guardado");};}
+if(curType==="link")$("fBody").innerHTML=`<div class="item"><span>${T("openSite")}</span><button onclick="window.open('${f[2]}','_blank')">${T("open")}</button></div>`+extraBtns(f[2]);
+if(curType==="blog")$("fBody").innerHTML=`<div class="item"><span>📖 ${T("readBlog")}</span><button onclick="window.open('${f[2]}','_blank')">${T("read")}</button></div><div class="item"><span>💛 ${T("openBlog")}</span><button onclick="window.open('${f[2]}','_blank')">${T("open")}</button></div><p style="margin:0 12px;color:#777;font-size:13px">${T("blogNote")}</p>`+extraBtns(f[2]);
+if(curType==="itch")$("fBody").innerHTML=`<div class="item"><span>🎮 ${T("playItch")}</span><button onclick="window.open('${f[2]}','_blank')">${T("play")}</button></div><div class="item"><span>🌍 Meu Mundo em Paz itch.io</span><button onclick="window.open('${f[2]}','_blank')">${T("open")}</button></div>`+extraBtns(f[2]);
+if(curType==="baixar")$("fBody").innerHTML=`<div class="item"><span>⬇️ ${T("downloadHtml")}</span><button onclick="window.open('${f[2]}','_blank')">${T("download")}</button></div><div class="item"><span>🌍 ${T("siteMain")}</span><button onclick="window.open('https://meumundoempazempaz-cyber.github.io','_blank')">${T("open")}</button></div>`+extraBtns(f[2]);
+if(curType==="bible")$("fBody").innerHTML=`<div class="item"><span>${T("bibleJw")}</span><button onclick="window.open('https://www.jw.org/pt/biblioteca/biblia/','_blank')">${T("open")}</button></div><div class="item"><span>${T("biblePt")}</span><button onclick="window.open('https://www.bible.com/pt','_blank')">${T("open")}</button></div><button class="btn" id="bibleGo">${T("searchBible")}</button>`;
+if(curType==="diary"){$("fBody").innerHTML=`<textarea id="diary" placeholder="${T("writeHere")}">${localStorage.getItem("nef_diario")||""}</textarea><button class="btn" id="saveD">${T("saveDiary")}</button>`;$("saveD").onclick=()=>{localStorage.setItem("nef_diario",$("diary").value);alert(T("saved"));}; }
 if(curType==="game")startGame();
 if(curType==="custom")renderLinks();
 const bg=$("bibleGo"); if(bg)bg.onclick=()=>window.open("https://www.bible.com/pt/search?q="+encodeURIComponent($("fSearch").value||"fé"),"_blank");
@@ -182,18 +197,18 @@ const bg=$("bibleGo"); if(bg)bg.onclick=()=>window.open("https://www.bible.com/p
 function renderYT(q){
 const base=q||curQuery;
 const terms=[base,base+" adoração",base+" manhã",base+" noite",base+" família",base+" fé",base+" hoje",base+" 2026"];
-$("fBody").innerHTML=terms.map(t=>ytItem(t,t)).join("")+`<button class="btn btn2" onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(base)}','_blank')">🔍 Pesquisar "${base}" no YouTube</button><button class="btn" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(base)}','_blank')">🔍 Pesquisar no Google</button>`;}
+$("fBody").innerHTML=terms.map(t=>ytItem(t,t)).join("")+`<button class="btn btn2" onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(base)}','_blank')">🔍 ${T("searchYT")} "${base}"</button><button class="btn" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(base)}','_blank')">🔍 ${T("searchGoogle")}</button>`;}
 function renderLinks(){
 let links=[];try{links=JSON.parse(localStorage.getItem("nef_links")||"[]")}catch(e){}
 if(!links.length)links=[["Site principal","https://meumundoempazempaz-cyber.github.io"],["Baixar HTML/App","https://meumundoempazempaz-cyber.github.io/baixar.html"],["Jogos itch.io","https://meu-dia-em-paz.itch.io/meu-mundo-em-paz"],["Meu Dia em Paz (Blog)","https://meudiaempaz.blogspot.com"],["JW.org","https://www.jw.org/pt/"]];
-$("fBody").innerHTML=links.map(l=>`<div class="item"><span>${l[0]}</span><button onclick="window.open('${l[1]}','_blank')">Abrir</button></div>`).join("");}
+$("fBody").innerHTML=links.map(l=>`<div class="item"><span>${l[0]}</span><span style="display:flex;gap:6px"><button onclick="window.open('${l[1]}','_blank')">${T("open")}</button><button style="background:#c9a227" onclick="copyLink('${l[1]}')">${T("copy")}</button></span></div>`).join("");}
 $("fSearch").oninput=e=>{if(curType==="yt")renderYT(e.target.value.trim()||curQuery);};
 $("backBtn").onclick=()=>showView("folders");
 
 let ac=null,gainNode=null,playing=false;
 const FREQ={rain:500,study:280,sleep:180,child:750};
 $("playBtn").onclick=()=>{
-if(playing){ac.close();ac=null;playing=false;$("playBtn").textContent="▶ Tocar som";return;}
+if(playing){ac.close();ac=null;playing=false;$("playBtn").textContent="▶ "+T("playSound");return;}
 ac=new (window.AudioContext||window.webkitAudioContext)();
 const len=2*ac.sampleRate,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
 for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
@@ -201,42 +216,78 @@ const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
 const flt=ac.createBiquadFilter();flt.type="lowpass";flt.frequency.value=FREQ[curQuery]||400;
 gainNode=ac.createGain();gainNode.gain.value=$("vol").value/100*0.5;
 src.connect(flt);flt.connect(gainNode);gainNode.connect(ac.destination);src.start();
-playing=true;$("playBtn").textContent="⏸ Parar som";};
+playing=true;$("playBtn").textContent="⏸ "+T("stopSound");};
 $("vol").oninput=e=>{if(gainNode)gainNode.gain.value=e.target.value/100*0.5;};
 
 const WORDS=["ESPERANÇA","BÍBLIA","ORAÇÃO","LOUVOR","FÉ","PAZ","AMOR","MILAGRE"];let wi=0,scr="";
 function startGame(){
 wi=Math.floor(Math.random()*WORDS.length);const w=WORDS[wi];
 scr=w.split("").sort(()=>Math.random()-0.5).join("");
-$("fBody").innerHTML=`<div class="card"><h3>JOGO DA PALAVRA</h3><p style="font-size:24px;letter-spacing:4px">${scr}</p><input id="guess" placeholder="Qual é a palavra?"><button class="btn" id="chk" style="margin:0;width:100%">Verificar</button><p id="gres"></p></div>`;
-$("chk").onclick=()=>{$("gres").textContent=$("guess").value.trim().toUpperCase()===w?"🎉 Certos! Parabéns!":"Tenta outra vez, pensa na Bíblia."};}
+$("fBody").innerHTML=`<div class="card"><h3>${T("gameTitle")}</h3><p style="font-size:24px;letter-spacing:4px">${scr}</p><input id="guess" placeholder="${T("whatWord")}"><button class="btn" id="chk" style="margin:0;width:100%">${T("check")}</button><p id="gres"></p></div>`;
+$("chk").onclick=()=>{$("gres").textContent=$("guess").value.trim().toUpperCase()===w?T("correct"):T("tryAgain");};}
 
+let taps=0,tapTimer=null;
 $("bird").onclick=()=>{
-if(localStorage.getItem("nef_privado")==="0")openPriv();
-else{$("pinModal").style.display="flex";$("pinIn").value="";$("pinIn").focus();}};
+taps++; clearTimeout(tapTimer); tapTimer=setTimeout(()=>taps=0,1200);
+if(taps>=5){ taps=0;
+  if(localStorage.getItem("nef_privado")==="0") openPriv();
+  else { $("pinModal").style.display="flex"; $("pinIn").value=""; $("pinIn").focus(); }
+}};
 $("pinNo").onclick=()=>$("pinModal").style.display="none";
 $("pinOk").onclick=()=>{
 if($("pinIn").value===(localStorage.getItem("nef_pin")||"1234")){$("pinModal").style.display="none";openPriv();}
-else alert("Código errado");};
+else alert(T("wrongCode"));};
+$("pinIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("pinOk").click();});
 function openPriv(){
 $("privModal").style.display="flex";
 $("privOn").checked=localStorage.getItem("nef_privado")!=="0";
+$("privTxt").value=localStorage.getItem("nef_privado_txt")||"";
 const saved=JSON.parse(localStorage.getItem("nef_links")||"[]");
 $("linksTxt").value=saved.length?saved.map(l=>l[0]+"|"+l[1]).join("\n"):"Site principal|https://meumundoempazempaz-cyber.github.io\nBaixar HTML/App|https://meumundoempazempaz-cyber.github.io/baixar.html\nJogos itch.io|https://meu-dia-em-paz.itch.io/meu-mundo-em-paz\nMeu Dia em Paz (Blog)|https://meudiaempaz.blogspot.com\nJW.org|https://www.jw.org/pt/";}
-$("savePin").onclick=()=>{const v=$("newPin").value.trim();if(v.length>=4){localStorage.setItem("nef_pin",v);alert("Código mudado");}else alert("Mínimo 4 números");};
-$("saveLinks").onclick=()=>{const a=$("linksTxt").value.split("\n").filter(x=>x.includes("|")).map(x=>x.split("|"));localStorage.setItem("nef_links",JSON.stringify(a));alert("Guardado");};
-$("clearDiary").onclick=()=>{localStorage.removeItem("nef_diario");alert("Diário apagado");};
+$("savePrivTxt").onclick=()=>{localStorage.setItem("nef_privado_txt",$("privTxt").value);alert(T("saved"));};
+$("savePin").onclick=()=>{const v=$("newPin").value.trim();if(v.length>=4){localStorage.setItem("nef_pin",v);alert(T("codeChanged"));}else alert(T("min4"));};
+$("saveLinks").onclick=()=>{const a=$("linksTxt").value.split("\n").filter(x=>x.includes("|")).map(x=>x.split("|"));localStorage.setItem("nef_links",JSON.stringify(a));alert(T("saved"));renderLinks();};
+$("clearDiary").onclick=()=>{localStorage.removeItem("nef_diario");alert(T("diaryErased"));};
 $("privNo").onclick=()=>$("privModal").style.display="none";
 $("privOn").onchange=e=>localStorage.setItem("nef_privado",e.target.checked?"1":"0");
 
 $("gear").onclick=()=>$("setModal").style.display="flex";
 $("setNo").onclick=()=>$("setModal").style.display="none";
-const LANG={pt:{hoje:"Hoje",pastas:"Pastas",motivacao:"Motivação",oracao:"Oração",desafio:"Desafio",kVerse:"VERSÍCULO DO DIA",kMot:"PALAVRA DE MOTIVAÇÃO DO DIA",kPray:"ORAÇÃO CURTINHA"},
-en:{hoje:"Today",pastas:"Folders",motivacao:"Motivation",oracao:"Prayer",desafio:"Challenge",kVerse:"VERSE OF THE DAY",kMot:"WORD OF MOTIVATION",kPray:"SHORT PRAYER"},
-es:{hoje:"Hoy",pastas:"Carpetas",motivacao:"Motivación",oracao:"Oración",desafio:"Desafío",kVerse:"VERSÍCULO DEL DÍA",kMot:"PALABRA DE MOTIVACIÓN",kPray:"ORACIÓN CORTA"}};
-function setLang(l){localStorage.setItem("nef_lang",l);document.querySelectorAll("[data-k]").forEach(el=>el.textContent=LANG[l][el.dataset.k]);$("kVerse").textContent=LANG[l].kVerse;$("kMot").textContent=LANG[l].kMot;$("kPray").textContent=LANG[l].kPray;}
-$("setOk").onclick=()=>{setLang($("langSel").value);$("setModal").style.display="none";};
-setLang(localStorage.getItem("nef_lang")||"pt");$("langSel").value=localStorage.getItem("nef_lang")||"pt";
+
+const LANG={
+pt:{hoje:"Hoje",pastas:"Pastas",motivacao:"Motivação",oracao:"Oração",desafio:"Desafio",kVerse:"VERSÍCULO DO DIA",kMot:"PALAVRA DE MOTIVAÇÃO DO DIA",kPray:"ORAÇÃO CURTINHA",newWord:"✨ Nova palavra",goFolders:"📁 Ver todas as pastas",blog:"📰 Blog",jogos:"🎮 Jogos",searchFolder:"🔍 Pesquisar pasta...",searchIn:"Pesquisar em",share:"📤 Partilhar pasta",home:"🏠 Início",back:"← Voltar",open:"Abrir",copy:"Copiar",copyLink:"Copiar link",copied:"Link copiado",copyLinkHint:"Copia o link da barra de cima para partilhar",playSound:"Tocar som",stopSound:"Parar som",settings:"⚙️ Definições",language:"Idioma / Language",font:"Tamanho da letra",dark:"Tema escuro",apply:"Aplicar",close:"Fechar",pinTitle:"🔒 Código privado",enter:"Entrar",wrongCode:"Código errado",private:"🔐 Privado",privNote:"Notas privadas, só neste telefone",saveNote:"Guardar notas",newPin:"Novo código",savePin:"Guardar código",pinOn:"Código ligado, desligado abre sem código",myLinks:"Meu Mundo em Paz, uma linha por link: Nome|URL",saveLinks:"Guardar links",clearDiary:"Apagar diário",saved:"Guardado",codeChanged:"Código mudado",min4:"Mínimo 4 números",diaryErased:"Diário apagado",motivacaoTitle:"💛 Motivação",oracaoTitle:"🙏 Oração",desafioTitle:"🏆 Desafio 7 dias",day:"Dia",chal0:"Orar de manhã",chal1:"Ler um salmo",chal2:"Agradecer 3 coisas",chal3:"Perdoar alguém",chal4:"Louvar 10 min",chal5:"Ajudar alguém",chal6:"Descansar em Deus",openSite:"Abrir site oficial",readBlog:"Ler mensagens do Meu Dia em Paz",read:"Ler",openBlog:"Abrir o blog outra vez",blogNote:"No blog é só para ler, não precisa escrever aqui.",playItch:"Jogar no itch.io",play:"Jogar",downloadHtml:"Baixar HTML/App",download:"Baixar",siteMain:"Site principal",bibleJw:"Bíblia online JW",biblePt:"Bíblia em português",searchBible:"Procurar o que escreveste na Bíblia",writeHere:"Escreve aqui... fica guardado neste telefone.",saveDiary:"Guardar diário",searchYT:"Pesquisar",searchGoogle:"Pesquisar no Google",gameTitle:"JOGO DA PALAVRA",whatWord:"Qual é a palavra?",check:"Verificar",correct:"🎉 Certo! Parabéns!",tryAgain:"Tenta outra vez, pensa na Bíblia.",setHint:"As definições privadas ficam dentro do código, no passarinho. Toca 5 vezes nele."},
+en:{hoje:"Today",pastas:"Folders",motivacao:"Motivation",oracao:"Prayer",desafio:"Challenge",kVerse:"VERSE OF THE DAY",kMot:"WORD OF MOTIVATION",kPray:"SHORT PRAYER",newWord:"✨ New word",goFolders:"📁 See all folders",blog:"📰 Blog",jogos:"🎮 Games",searchFolder:"🔍 Search folder...",searchIn:"Search in",share:"📤 Share folder",home:"🏠 Home",back:"← Back",open:"Open",copy:"Copy",copyLink:"Copy link",copied:"Link copied",copyLinkHint:"Copy the link from above to share",playSound:"Play sound",stopSound:"Stop sound",settings:"⚙️ Settings",language:"Language / Idioma",font:"Font size",dark:"Dark theme",apply:"Apply",close:"Close",pinTitle:"🔒 Private code",enter:"Enter",wrongCode:"Wrong code",private:"🔐 Private",privNote:"Private notes, only on this phone",saveNote:"Save notes",newPin:"New code",savePin:"Save code",pinOn:"Code on, off opens without code",myLinks:"Meu Mundo em Paz, one link per line: Name|URL",saveLinks:"Save links",clearDiary:"Delete diary",saved:"Saved",codeChanged:"Code changed",min4:"Minimum 4 numbers",diaryErased:"Diary deleted",motivacaoTitle:"💛 Motivation",oracaoTitle:"🙏 Prayer",desafioTitle:"🏆 7 day Challenge",day:"Day",chal0:"Pray in the morning",chal1:"Read a psalm",chal2:"Thank for 3 things",chal3:"Forgive someone",chal4:"Worship 10 min",chal5:"Help someone",chal6:"Rest in God",openSite:"Open official site",readBlog:"Read Meu Dia em Paz messages",read:"Read",openBlog:"Open the blog again",blogNote:"On the blog it is only to read, you do not need to write here.",playItch:"Play on itch.io",play:"Play",downloadHtml:"Download HTML/App",download:"Download",siteMain:"Main site",bibleJw:"JW online Bible",biblePt:"Bible in Portuguese",searchBible:"Search what you wrote in the Bible",writeHere:"Write here... saved on this phone.",saveDiary:"Save diary",searchYT:"Search",searchGoogle:"Search on Google",gameTitle:"WORD GAME",whatWord:"What is the word?",check:"Check",correct:"🎉 Right! Congratulations!",tryAgain:"Try again, think about the Bible.",setHint:"Private settings are inside the code, in the little bird. Tap it 5 times."},
+es:{hoje:"Hoy",pastas:"Carpetas",motivacao:"Motivación",oracao:"Oración",desafio:"Desafío",kVerse:"VERSÍCULO DEL DÍA",kMot:"PALABRA DE MOTIVACIÓN",kPray:"ORACIÓN CORTA",newWord:"✨ Nueva palabra",goFolders:"📁 Ver todas las carpetas",blog:"📰 Blog",jogos:"🎮 Juegos",searchFolder:"🔍 Buscar carpeta...",searchIn:"Buscar en",share:"📤 Compartir carpeta",home:"🏠 Inicio",back:"← Volver",open:"Abrir",copy:"Copiar",copyLink:"Copiar enlace",copied:"Enlace copiado",copyLinkHint:"Copia el enlace de arriba para compartir",playSound:"Reproducir sonido",stopSound:"Parar sonido",settings:"⚙️ Ajustes",language:"Idioma / Language",font:"Tamaño de letra",dark:"Tema oscuro",apply:"Aplicar",close:"Cerrar",pinTitle:"🔒 Código privado",enter:"Entrar",wrongCode:"Código incorrecto",private:"🔐 Privado",privNote:"Notas privadas, solo en este teléfono",saveNote:"Guardar notas",newPin:"Nuevo código",savePin:"Guardar código",pinOn:"Código activado, desactivado abre sin código",myLinks:"Meu Mundo em Paz, una línea por enlace: Nombre|URL",saveLinks:"Guardar enlaces",clearDiary:"Borrar diario",saved:"Guardado",codeChanged:"Código cambiado",min4:"Mínimo 4 números",diaryErased:"Diario borrado",motivacaoTitle:"💛 Motivación",oracaoTitle:"🙏 Oración",desafioTitle:"🏆 Desafío 7 días",day:"Día",chal0:"Orar por la mañana",chal1:"Leer un salmo",chal2:"Agradecer 3 cosas",chal3:"Perdonar a alguien",chal4:"Alabar 10 min",chal5:"Ayudar a alguien",chal6:"Descansar en Dios",openSite:"Abrir sitio oficial",readBlog:"Leer mensajes de Meu Dia em Paz",read:"Leer",openBlog:"Abrir el blog otra vez",blogNote:"En el blog es solo para leer, no necesitas escribir aquí.",playItch:"Jugar en itch.io",play:"Jugar",downloadHtml:"Descargar HTML/App",download:"Descargar",siteMain:"Sitio principal",bibleJw:"Biblia online JW",biblePt:"Biblia en portugués",searchBible:"Buscar lo que escribiste en la Biblia",writeHere:"Escribe aquí... se guarda en este teléfono.",saveDiary:"Guardar diario",searchYT:"Buscar",searchGoogle:"Buscar en Google",gameTitle:"JUEGO DE LA PALABRA",whatWord:"¿Cuál es la palabra?",check:"Comprobar",correct:"🎉 ¡Correcto! ¡Felicidades!",tryAgain:"Inténtalo otra vez, piensa en la Biblia.",setHint:"Los ajustes privados están dentro del código, en el pajarito. Tócalo 5 veces."}};
+function T(k){return (LANG[LANGCUR]&&LANG[LANGCUR][k])||LANG.pt[k]||k;}
+function setLang(l){
+LANGCUR=l; localStorage.setItem("nef_lang",l);
+document.querySelectorAll("[data-k]").forEach(el=>el.textContent=T(el.dataset.k));
+$("kVerse").textContent=T("kVerse");$("kMot").textContent=T("kMot");$("kPray").textContent=T("kPray");
+$("newWord").textContent=T("newWord");$("goFolders").textContent=T("goFolders");
+$("blogBtn").textContent=T("blog");$("gameBtn").textContent=T("jogos");
+$("gridSearch").placeholder=T("searchFolder");
+$("backBtn").textContent=T("back");$("shareBtn").textContent=T("share");$("homeBtn2").textContent=T("home");
+$("pinTitle").textContent=T("pinTitle");$("pinOk").textContent=T("enter");$("pinNo").textContent=T("close");
+$("privTitle").textContent=T("private");$("privNoteLbl").textContent=T("privNote");$("savePrivTxt").textContent=T("saveNote");
+$("newPinLbl").textContent=T("newPin");$("savePin").textContent=T("savePin");$("pinOnLbl").textContent=T("pinOn");
+$("linksLbl").textContent=T("myLinks");$("saveLinks").textContent=T("saveLinks");$("clearDiary").textContent=T("clearDiary");$("privNo").textContent=T("close");
+$("setTitle").textContent=T("settings");$("langLbl").textContent=T("language");$("fontLbl").textContent=T("font");$("darkLbl").textContent=T("dark");
+$("setOk").textContent=T("apply");$("setNo").textContent=T("close");$("setHint").textContent=T("setHint");
+if(!playing)$("playBtn").textContent="▶ "+T("playSound");
+renderGrid($("gridSearch").value||"");
+}
+$("setOk").onclick=()=>{
+setLang($("langSel").value);
+localStorage.setItem("nef_font",$("fontRange").value);
+document.body.style.fontSize=$("fontRange").value+"%";
+localStorage.setItem("nef_dark",$("darkOn").checked?"1":"0");
+document.body.classList.toggle("dark",$("darkOn").checked);
+$("setModal").style.display="none";};
+$("fontRange").value=localStorage.getItem("nef_font")||100;
+document.body.style.fontSize=($("fontRange").value)+"%";
+$("darkOn").checked=localStorage.getItem("nef_dark")==="1";
+document.body.classList.toggle("dark",$("darkOn").checked);
+setLang(LANGCUR); $("langSel").value=LANGCUR;
 </script>
 </body>
 </html>
