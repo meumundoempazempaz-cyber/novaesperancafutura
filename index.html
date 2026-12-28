@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Esperança Futura</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#FFF8EC;color:#263238}
+.wrap{max-width:430px;margin:0 auto;padding-bottom:78px}
+.banner{position:relative;height:210px;background:linear-gradient(135deg,#7cb342,#c9a227);color:#fff;overflow:hidden}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.banner .t{position:absolute;left:14px;bottom:12px;text-shadow:0 1px 4px #000}
+.banner h1{margin:0;font-size:22px}.banner p{margin:2px 0 0;font-size:13px}
+#bird{position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.85);font-size:17px;z-index:3}
+#gear{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);z-index:3}
+.card{background:#fff;margin:12px;border-radius:18px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.card h3{margin:0 0 6px;color:#2e7d32;font-size:13px;letter-spacing:1px}
+.btn{display:block;width:calc(100% - 24px);margin:12px;padding:13px;border:0;border-radius:14px;background:#2e7d32;color:#fff;font-size:16px}
+.btn2{background:#c9a227}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0;border-top:1px solid #eee;max-width:430px;margin:0 auto}
+.nav button{border:0;background:none;font-size:11px;color:#777}.nav button.on{color:#2e7d32;font-weight:bold}
+.search{margin:12px;width:calc(100% - 24px);padding:12px;border-radius:12px;border:1px solid #ddd;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 12px}
+.folder{border:0;border-radius:16px;padding:12px 4px;font-size:11px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+.folder .ic{font-size:24px;display:block;margin-bottom:5px}
+.wide{grid-column:1/-1;background:linear-gradient(90deg,#2e7d32,#c9a227);color:#fff;font-size:15px;padding:16px}
+.item{display:flex;justify-content:space-between;align-items:center;background:#fff;margin:10px 12px;padding:12px;border-radius:14px;box-shadow:0 1px 5px rgba(0,0,0,.07)}
+.item button{border:0;background:#2e7d32;color:#fff;border-radius:10px;padding:9px 12px}
+.back{margin:12px;border:0;background:#fff;border-radius:10px;padding:9px 14px;font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:9}
+.box{background:#fff;width:88%;max-width:360px;border-radius:18px;padding:18px}
+.box input,.box textarea,.box select{width:100%;padding:11px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:15px}
+.box button{width:100%;padding:12px;margin-top:8px;border:0;border-radius:12px;background:#2e7d32;color:#fff;font-size:15px}
+.hidden{display:none}
+input[type=range]{width:100%}
+textarea{width:calc(100% - 24px);margin:0 12px;min-height:130px;border-radius:12px;padding:12px;border:1px solid #ddd}
+</style>
+</head>
+<body>
+<div class="wrap">
+<button id="bird" title="privado">🐦</button><button id="gear">⚙️</button>
+
+<div id="homeView">
+<div class="banner"><img src="foto.jpg" onerror="this.remove()">
+<div class="t"><h1>Nova Esperança Futura</h1><p>Pousada · paz · descanso · novos começos</p></div></div>
+<div class="card"><h3 id="kVerse">VERSÍCULO DO DIA</h3><p id="vText"></p></div>
+<div class="card"><h3 id="kMot">PALAVRA DE MOTIVAÇÃO DO DIA</h3><p id="mText"></p></div>
+<div class="card"><h3 id="kPray">ORAÇÃO CURTINHA</h3><p id="pText"></p></div>
+<button class="btn" id="newWord">✨ Nova palavra</button>
+<button class="btn btn2" id="goFolders">📁 Ver todas as pastas</button>
+</div>
+
+<div id="foldersView" class="hidden">
+<input class="search" id="gridSearch" placeholder="🔍 Pesquisar pasta...">
+<div class="grid" id="grid"></div>
+</div>
+
+<div id="folderView" class="hidden">
+<button class="back" id="backBtn">← Voltar</button>
+<h2 id="fTitle" style="margin:0 12px"></h2>
+<input class="search" id="fSearch" placeholder="🔍 Pesquisar nesta pasta...">
+<div id="fBody"></div>
+<div id="soundBox" class="card hidden">
+<button class="btn" id="playBtn" style="margin:0;width:100%">▶ Tocar som</button>
+<p style="margin:10px 0 2px">🔊 Volume</p><input type="range" id="vol" min="0" max="100" value="50">
+</div>
+</div>
+
+<div id="simpleView" class="hidden"><h2 id="sTitle" style="margin:12px"></h2><div id="sBody"></div></div>
+</div>
+
+<div class="nav">
+<button data-nav="home" class="on">🏠<br><span data-k="hoje">Hoje</span></button>
+<button data-nav="folders">📁<br><span data-k="pastas">Pastas</span></button>
+<button data-nav="mot">💛<br><span data-k="motivacao">Motivação</span></button>
+<button data-nav="pray">🙏<br><span data-k="oracao">Oração</span></button>
+<button data-nav="chal">🏆<br><span data-k="desafio">Desafio</span></button>
+</div>
+
+<div class="modal" id="pinModal"><div class="box">
+<h3>🔒 Código privado</h3>
+<input id="pinIn" type="password" inputmode="numeric" placeholder="••••">
+<button id="pinOk">Entrar</button><button id="pinNo" style="background:#999">Fechar</button>
+</div></div>
+
+<div class="modal" id="privModal"><div class="box">
+<h3>🔐 Privado</h3>
+<label>Novo código</label><input id="newPin" type="password" placeholder="••••">
+<button id="savePin">Guardar código</button>
+<label><input type="checkbox" id="privOn" style="width:auto"> Código ligado (desligado abre sem código)</label>
+<label>Meu Mundo em Paz (uma linha por link: Nome|URL)</label><textarea id="linksTxt" rows="4"></textarea>
+<button id="saveLinks">Guardar links</button>
+<button id="clearDiary" style="background:#c62828">Apagar diário</button>
+<button id="privNo" style="background:#999">Fechar</button>
+</div></div>
+
+<div class="modal" id="setModal"><div class="box">
+<h3>⚙️ Definições públicas</h3>
+<label>Idioma / Language</label>
+<select id="langSel"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select>
+<button id="setOk">Aplicar</button><button id="setNo" style="background:#999">Fechar</button>
+<p style="font-size:12px;color:#777">As definições privadas ficam dentro do código, no passarinho.</p>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SETS=[
+["O Senhor é o meu pastor, nada me faltará.","Mesmo no dia difícil, levanta a cabeça: Deus já preparou um novo começo para ti.","Senhor, dá-me paz hoje e guia os meus passos. Amém."],
+["Lança sobre o Senhor a tua ansiedade, e ele te sustentará.","Não desistas por causa de um dia mau. Um dia de cada vez, com fé.","Pai, acalma o meu coração e dá-me força. Amém."],
+["Alegria vem pela manhã, o choro pode durar uma noite.","A tua história ainda não acabou. Sorri, o amanhã pode ser melhor.","Obrigado, Senhor, por mais um dia. Cuida da minha família. Amém."]];
+let idx=0;
+function showSet(){$("vText").textContent=SETS[idx][0];$("mText").textContent=SETS[idx][1];$("pText").textContent=SETS[idx][2];}
+showSet(); $("newWord").onclick=()=>{idx=(idx+1)%SETS.length;showSet();};
+
+const FOLDERS=[
+["🙏","Louvor","louvor gospel","yt"],["🕊️","Paz","paz louvor","yt"],["💡","Conselho","conselho bíblico","yt"],["😊","Alegria","louvor alegria gospel","yt"],
+["🌅","Nova Esperança","nova esperança louvor","yt"],["✨","Milagre","milagre testemunho gospel","yt"],["🙌","Orações","oração forte","yt"],["🎤","Pregações","pregação evangélica","yt"],
+["🎶","Louvores Antigos","hinos antigos louvor","yt"],["📖","Estudo Bíblico","","bible"],["🌐","Biblioteca Online","https://www.jw.org/pt/biblioteca/","link"],["🎹","Amapiano Gospel","amapiano gospel","yt"],
+["🔗","JW.org","https://www.jw.org/pt/","link"],["📜","Evangelho","evangelho pregação","yt"],["🎵","Cânticos JW","cânticos jw","yt"],["🎲","Jogo da Palavra","","game"],
+["🧸","Crianças","histórias bíblicas crianças","yt"],["📕","Bíblia","","bible"],["📔","Diário","","diary"],["🏠","Família Unida","família unida louvor","yt"],
+["🌧️","Som de Chuva","rain","sound"],["👶","Som de Criança","child","sound"],["📚","Som para Estudar","study","sound"],["🌙","Som para Dormir","sleep","sound"],
+["🌍","Meu Mundo em Paz","","custom"]];
+function renderGrid(filter=""){
+$("grid").innerHTML=FOLDERS.filter(f=>f[1].toLowerCase().includes(filter.toLowerCase())).map((f,i)=>{
+const real=FOLDERS.indexOf(f); const hue=(real*47)%360;
+if(f[3]==="custom")return `<button class="folder wide" onclick="openFolder(${real})"><span class="ic">${f[0]}</span>${f[1]}</button>`;
+return `<button class="folder" style="background:hsl(${hue},70%,94%)" onclick="openFolder(${real})"><span class="ic">${f[0]}</span>${f[1]}</button>`;}).join("");}
+renderGrid(); $("gridSearch").oninput=e=>renderGrid(e.target.value);
+$("goFolders").onclick=()=>showView("folders");
+
+function showView(v){
+["homeView","foldersView","folderView","simpleView"].forEach(x=>$(x).classList.add("hidden"));
+document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.nav===v));
+if(v==="home")$("homeView").classList.remove("hidden");
+if(v==="folders")$("foldersView").classList.remove("hidden");
+if(v==="mot"||v==="pray"||v==="chal"){ $("simpleView").classList.remove("hidden");
+$("sTitle").textContent=v==="mot"?"💛 Motivação":v==="pray"?"🙏 Oração":"🏆 Desafio 7 dias";
+if(v==="chal"){$("sBody").innerHTML=Array.from({length:7},(_,i)=>`<div class="item"><span>Dia ${i+1}: ${["Orar de manhã","Ler um salmo","Agradecer 3 coisas","Perdoar alguém","Louvar 10 min","Ajudar alguém","Descansar em Deus"][i]}</span><input type="checkbox" ${localStorage.getItem("chal"+i)?"checked":""} onchange="localStorage.setItem('chal${i}',this.checked?1:'');"></div>`).join("");}
+else{$("sBody").innerHTML=SETS.map(s=>`<div class="card"><p>${v==="mot"?s[1]:s[2]}</p></div>`).join("");}}}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.nav));
+
+let curType="",curQuery="",curName="";
+function ytItem(label,term){return `<div class="item"><span>${label}</span><button onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(term)}','_blank')">▶ YouTube</button></div>`;}
+function openFolder(i){
+const f=FOLDERS[i];curType=f[3];curQuery=f[2];curName=f[1];
+showView("folder");document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("on"));
+$("folderView").classList.remove("hidden");$("fTitle").textContent=f[0]+" "+f[1];
+$("fSearch").placeholder="🔍 Pesquisar em "+f[1]+"...";$("fSearch").value="";
+$("soundBox").classList.toggle("hidden",curType!=="sound");
+$("fBody").innerHTML="";
+if(curType==="yt")renderYT("");
+if(curType==="link")$("fBody").innerHTML=`<div class="item"><span>Abrir site oficial</span><button onclick="window.open('${f[2]}','_blank')">Abrir</button></div>`;
+if(curType==="bible")$("fBody").innerHTML=`<div class="item"><span>Bíblia online JW</span><button onclick="window.open('https://www.jw.org/pt/biblioteca/biblia/','_blank')">Abrir</button></div><div class="item"><span>Bíblia em português</span><button onclick="window.open('https://www.bible.com/pt','_blank')">Abrir</button></div><button class="btn" id="bibleGo">Procurar o que escreveste na Bíblia</button>`;
+if(curType==="diary"){$("fBody").innerHTML=`<textarea id="diary" placeholder="Escreve aqui... fica guardado neste telefone.">${localStorage.getItem("nef_diario")||""}</textarea><button class="btn" id="saveD">Guardar diário</button>`;$("saveD").onclick=()=>{localStorage.setItem("nef_diario",$("diary").value);alert("Guardado");};}
+if(curType==="game")startGame();
+if(curType==="custom")renderLinks();
+const bg=$("bibleGo"); if(bg)bg.onclick=()=>window.open("https://www.bible.com/pt/search?q="+encodeURIComponent($("fSearch").value||"fé"),"_blank");
+}
+function renderYT(q){
+const base=q||curQuery;
+const terms=[base,base+" adoração",base+" manhã",base+" noite",base+" 2026"];
+$("fBody").innerHTML=terms.map(t=>ytItem(t,t)).join("")+`<button class="btn btn2" onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(base)}','_blank')">🔍 Pesquisar "${base}" no YouTube</button>`;}
+function renderLinks(){
+let links=[];try{links=JSON.parse(localStorage.getItem("nef_links")||"[]")}catch(e){}
+if(!links.length)links=[["JW.org","https://www.jw.org/pt/"],["YouTube","https://www.youtube.com"]];
+$("fBody").innerHTML=links.map(l=>`<div class="item"><span>${l[0]}</span><button onclick="window.open('${l[1]}','_blank')">Abrir</button></div>`).join("");}
+$("fSearch").oninput=e=>{if(curType==="yt")renderYT(e.target.value.trim()||curQuery);};
+$("backBtn").onclick=()=>showView("folders");
+
+let ac=null,gainNode=null,playing=false;
+const FREQ={rain:500,study:280,sleep:180,child:750};
+$("playBtn").onclick=()=>{
+if(playing){ac.close();ac=null;playing=false;$("playBtn").textContent="▶ Tocar som";return;}
+ac=new (window.AudioContext||window.webkitAudioContext)();
+const len=2*ac.sampleRate,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+const flt=ac.createBiquadFilter();flt.type="lowpass";flt.frequency.value=FREQ[curQuery]||400;
+gainNode=ac.createGain();gainNode.gain.value=$("vol").value/100*0.5;
+src.connect(flt);flt.connect(gainNode);gainNode.connect(ac.destination);src.start();
+playing=true;$("playBtn").textContent="⏸ Parar som";};
+$("vol").oninput=e=>{if(gainNode)gainNode.gain.value=e.target.value/100*0.5;};
+
+const WORDS=["ESPERANÇA","BÍBLIA","ORAÇÃO","LOUVOR","FÉ","PAZ","AMOR","MILAGRE"];let wi=0,scr="";
+function startGame(){
+wi=Math.floor(Math.random()*WORDS.length);const w=WORDS[wi];
+scr=w.split("").sort(()=>Math.random()-0.5).join("");
+$("fBody").innerHTML=`<div class="card"><h3>JOGO DA PALAVRA</h3><p style="font-size:24px;letter-spacing:4px">${scr}</p><input id="guess" placeholder="Qual é a palavra?"><button class="btn" id="chk" style="margin:0;width:100%">Verificar</button><p id="gres"></p></div>`;
+$("chk").onclick=()=>{$("gres").textContent=$("guess").value.trim().toUpperCase()===w?"🎉 Certos! Parabéns!":"Tenta outra vez, pensa na Bíblia.";};}
+ 
+let taps=0;
+$("bird").onclick=()=>{
+taps++;setTimeout(()=>taps=0,1200);
+if(taps>=5){taps=0;
+if(localStorage.getItem("nef_privado")==="0")openPriv();else{$("pinModal").style.display="flex";$("pinIn").value="";$("pinIn").focus();}}};
+$("pinNo").onclick=()=>$("pinModal").style.display="none";
+$("pinOk").onclick=()=>{
+if($("pinIn").value===(localStorage.getItem("nef_pin")||"1234")){$("pinModal").style.display="none";openPriv();}
+else alert("Código errado");};
+function openPriv(){
+$("privModal").style.display="flex";
+$("privOn").checked=localStorage.getItem("nef_privado")!=="0";
+$("linksTxt").value=(JSON.parse(localStorage.getItem("nef_links")||"[]").map(l=>l[0]+"|"+l[1]).join("\n"))||"JW.org|https://www.jw.org/pt/\nYouTube|https://www.youtube.com";}
+$("savePin").onclick=()=>{const v=$("newPin").value.trim();if(v.length>=4){localStorage.setItem("nef_pin",v);alert("Código mudado");}else alert("Mínimo 4 números");};
+$("saveLinks").onclick=()=>{const a=$("linksTxt").value.split("\n").filter(x=>x.includes("|")).map(x=>x.split("|"));localStorage.setItem("nef_links",JSON.stringify(a));alert("Guardado");};
+$("clearDiary").onclick=()=>{localStorage.removeItem("nef_diario");alert("Diário apagado");};
+$("privNo").onclick=()=>$("privModal").style.display="none";
+$("privOn").onchange=e=>localStorage.setItem("nef_privado",e.target.checked?"1":"0");
+
+$("gear").onclick=()=>$("setModal").style.display="flex";
+$("setNo").onclick=()=>$("setModal").style.display="none";
+const LANG={pt:{hoje:"Hoje",pastas:"Pastas",motivacao:"Motivação",oracao:"Oração",desafio:"Desafio",kVerse:"VERSÍCULO DO DIA",kMot:"PALAVRA DE MOTIVAÇÃO DO DIA",kPray:"ORAÇÃO CURTINHA"},
+en:{hoje:"Today",pastas:"Folders",motivacao:"Motivation",oracao:"Prayer",desafio:"Challenge",kVerse:"VERSE OF THE DAY",kMot:"WORD OF MOTIVATION",kPray:"SHORT PRAYER"},
+es:{hoje:"Hoy",pastas:"Carpetas",motivacao:"Motivación",oracao:"Oración",desafio:"Desafío",kVerse:"VERSÍCULO DEL DÍA",kMot:"PALABRA DE MOTIVACIÓN",kPray:"ORACIÓN CORTA"}};
+function setLang(l){localStorage.setItem("nef_lang",l);document.querySelectorAll("[data-k]").forEach(el=>el.textContent=LANG[l][el.dataset.k]);$("kVerse").textContent=LANG[l].kVerse;$("kMot").textContent=LANG[l].kMot;$("kPray").textContent=LANG[l].kPray;}
+$("setOk").onclick=()=>{setLang($("langSel").value);$("setModal").style.display="none";};
+setLang(localStorage.getItem("nef_lang")||"pt");$("langSel").value=localStorage.getItem("nef_lang")||"pt";
+</script>
+</body>
+</html>
